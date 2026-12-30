@@ -8,6 +8,19 @@ const icon = (id, style = '') => `<svg class="${style}" aria-hidden="true"><use 
 let services = []
 let service, date, slot, name, phone, pending = false
 
+const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+const reveal = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue
+    reveal.unobserve(target)
+    if (motion.matches && !target.matches(':focus-within')) target.classList.add('arrive')
+  }
+})
+function observeSections(selector) {
+  if (reveal) document.querySelectorAll(selector).forEach(element => reveal.observe(element))
+}
+observeSections('#services h2, #contacts > *')
+
 async function loadServices() {
   services = await api('/services')
   cards.innerHTML = services.map((item, index) => `
@@ -18,6 +31,7 @@ async function loadServices() {
       <div class="price">${money(item.price)}</div>
       <button data-book="${item.id}" aria-label="Записаться на услугу ${escape(item.name)}">Записаться</button>
     </article>`).join('')
+  observeSections('#cards article')
 }
 function refresh() {
   loadServices().catch(e => {
@@ -31,6 +45,10 @@ function refresh() {
 refresh()
 
 function show(step, title, markup, back) {
+  const previous = Number(modal.dataset.step)
+  modal.dataset.direction = modal.open && step && step < previous ? 'back' : 'forward'
+  modal.dataset.step = step
+  modal.style.setProperty('--progress', (step || 4) / 4)
   $('#step').textContent = step ? 'Шаг ' + step + ' из 4' : ''
   $('#heading').textContent = title
   error.textContent = ''

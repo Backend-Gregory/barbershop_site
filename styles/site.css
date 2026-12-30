@@ -175,3 +175,72 @@ input::placeholder,textarea::placeholder { color: var(--label-2); }
 .admin .choices button:disabled { cursor: default; opacity: 1; border-style: dashed; }
 .admin .choices strong { display: block; }
 .choices [aria-pressed=true] { border: 2px solid var(--accent); color: var(--accent); font-weight: bold; }
+
+#step:not(:empty)::after {
+  content: '';
+  display: block;
+  height: 2px;
+  margin: 12px 32px 0 0;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--progress));
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root { --ease-out: cubic-bezier(.2,.75,.25,1); scroll-behavior: smooth; }
+  @keyframes arrive {
+    from { opacity: 0; translate: 0 18px; }
+  }
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes step-in {
+    from { opacity: 0; translate: var(--offset, 14px) 0; }
+  }
+  @keyframes shine {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+  }
+  .intro > *, .sticky, .arrive { animation: arrive 540ms var(--ease-out) backwards; }
+  .intro h1 { animation-delay: 65ms; }
+  .intro p { animation-delay: 135ms; }
+  .intro button, .sticky { animation-delay: 200ms; }
+  .drawing::before { animation: fade-in 900ms ease-out; }
+  @media (min-width: 781px) {
+    article.arrive:nth-child(3n+2), iframe.arrive { animation-delay: 75ms; }
+    article.arrive:nth-child(3n) { animation-delay: 150ms; }
+  }
+  .arrive:focus-within, .intro > :focus, .sticky:focus-within { animation: none; }
+  a, button, input, .tool, .big svg, #step::after {
+    transition: color 180ms, background-color 180ms, border-color 180ms,
+      transform 260ms var(--ease-out), box-shadow 220ms;
+  }
+  button:enabled:active { transform: scale(.97); }
+  input:focus { box-shadow: 0 0 0 5px #c8a97e22; }
+  @media (hover: hover) and (pointer: fine) {
+    nav > * { position: relative; }
+    nav > *::after {
+      content: ''; position: absolute; inset: auto 0 3px; height: 1px;
+      background: var(--accent); transform: scaleX(0); transform-origin: left;
+      transition: transform 220ms var(--ease-out);
+    }
+    nav > :is(:hover,:focus-visible)::after { transform: scaleX(1); }
+    article { transition: transform 300ms var(--ease-out), border-color 250ms, box-shadow 250ms; }
+    article:is(:hover,:focus-within) {
+      transform: translateY(-6px);
+      border-color: #c8a97e99;
+      box-shadow: inset 0 1px 0 #fff2, 0 16px 32px #0005;
+    }
+    article:hover .tool, .big:hover svg { transform: rotate(-9deg) scale(1.09); }
+    .big { position: relative; }
+    .big:hover { box-shadow: 0 6px 24px #c8a97e33; }
+    .big:hover::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background-image: linear-gradient(115deg,transparent 42%,#fff9 50%,transparent 58%);
+      background-size: 240% 100%;
+      animation: shine 650ms ease-out;
+    }
+  }
+  dialog[open] { animation: arrive 260ms var(--ease-out); }
+  dialog[open]::backdrop { animation: fade-in 220ms; }
+  #booking[data-direction=back] { --offset: -14px; }
+  #content .stack { animation: step-in 220ms var(--ease-out); }
+  #slots button, [role=alert]:not(:empty) { animation: fade-in 200ms; }
+}
