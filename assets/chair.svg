@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 540" fill="none" stroke="#c8a97e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse"><path stroke-width=".65" d="M0 4 4 0"/></pattern>
+    <pattern id="v" width="4" height="4" patternUnits="userSpaceOnUse"><path stroke-width=".8" d="M2 0V4"/></pattern>
+    <linearGradient id="steel"><stop stop-color="#191713"/><stop offset=".19" stop-color="#927956"/><stop offset=".24" stop-color="#25211c"/><stop offset=".68" stop-color="#131210"/><stop offset=".86" stop-color="#655339"/><stop offset="1" stop-color="#171512"/></linearGradient>
+    <linearGradient id="hide" x2=".3" y2="1"><stop stop-color="#372e22"/><stop offset="1" stop-color="#141310"/></linearGradient>
+    <g id="rivet"><circle r="5" fill="#131211"/><circle r="2"/></g>
+    <g id="stud"><circle r="3" fill="#171513"/><path stroke-width=".8" d="M-7 -5 -3 -2M3 2 7 5M-6 4 -3 2M3 -2 6 -5"/></g>
+    <g id="seam"><path d="M0 0 Q-5 25 -10 60T-19 119 M4 1 Q-1 26 -6 61T-15 120" stroke-width="1"/><use href="#stud" x="-5" y="35"/><use href="#stud" x="-12" y="80"/></g>
+  </defs>
+  <g stroke-width=".8" opacity=".48">
+    <circle cx="300" cy="272" r="215"/><circle cx="300" cy="272" r="231" stroke-dasharray="1 7"/>
+    <path stroke-dasharray="11 6 2 6" d="M22 272H580M300 12V524M54 396 544 181M55 211 530 327"/>
+    <path d="M64 42H536M64 493H536M60 63V472M540 63V472M51 72 60 63 69 72M531 463 540 472 549 463M60 472l-9-9m9 9 9-9M531 72l9-9 9 9M508 138H558M497 393H558M40 330H131M40 211H137"/>
+  </g>
+  <path d="M51 42h18m-9-9v18M531 42h18m-9-9v18M51 493h18m-9-9v18M531 493h18m-9-9v18"/>
+  <g fill="#171510">
+    <!-- Cast base and hydraulic column -->
+    <path d="M181 439v9a132 35 0 0 0 264 0v-9Z" fill="url(#v)"/>
+    <ellipse cx="313" cy="439" rx="132" ry="35"/><ellipse cx="313" cy="438" rx="127" ry="32"/>
+    <path d="M191 437Q193 405 274 400H352Q432 405 435 437C428 479 202 479 191 437Z" fill="url(#steel)"/>
+    <ellipse cx="313" cy="422" rx="98" ry="24"/><ellipse cx="313" cy="421" rx="90" ry="20" fill="url(#h)"/>
+    <path d="M245 419C248 406 270 408 271 386H355C356 408 378 406 381 419C373 441 253 441 245 419Z" fill="url(#steel)"/>
+    <path d="M269 359V395C270 409 356 409 357 395V359" fill="url(#steel)"/>
+    <ellipse cx="313" cy="360" rx="45" ry="11"/>
+    <path d="M282 313V359C283 369 343 369 344 359V313" fill="url(#steel)"/>
+    <path d="M269 370C270 384 356 384 357 370M269 390C270 404 356 404 357 390M255 411C267 428 360 428 371 411M356 385l48 12q9 3 15 -3l31 -23 6 5 -32 27q-9 6 -21 2l-48 -13Z"/>
+    <path d="M425 383l36-28 24 6 -37 30Z" fill="url(#h)"/><path d="M425 383v6l23 9 37-31v-6m-37 30v7"/>
+    <!-- Footrest -->
+    <path d="M173 263l-17 68 -59 33 4 13 71-35 23-72Z" fill="url(#steel)"/>
+    <path d="M96 335l137 32 -31 65 -139-38Z" fill="url(#h)"/>
+    <path d="M93 340l133 31 -27 55 -130-35ZM99 348l116 27 -21 43 -115-31Z"/>
+    <path d="M106 354l101 24 -16 33 -103-26Z" fill="url(#v)"/>
+    <path d="M66 392l136 36 -51 25 -135-38Z"/><path d="M67 398l118 31 -35 17 -116-32Z" fill="url(#h)"/>
+    <path d="M16 415v8l135 39 51-26v-8m-51 25v9M289 300l-14 57q-1 10-14 17l-34 19 -21 43 -11-3 25-61 35-17 12-59Z" fill="url(#steel)"/>
+    <path d="M279 306l-13 52 -40 21 -23 50"/><use href="#rivet" x="225" y="386"/>
+    <!-- Far arm -->
+    <path d="M165 247l-2-63 116-40 4 78Z"/><path d="M177 239v-45l81-27 -2 61Z" fill="url(#h)"/>
+    <path d="M144 174Q140 162 155 158L268 125Q301 124 303 137V151L178 192Q141 191 144 174Z" fill="url(#hide)"/>
+    <path d="M145 168Q149 180 174 179L298 139M148 178Q154 185 175 185L300 145M175 179v12"/>
+    <!-- Headrest -->
+    <path d="M376 129l13-58 19 6-12 59Z" fill="url(#v)"/>
+    <path d="M340 39q1-16 18-15l97 18q14 4 10 23l-6 18q-3 10-23 8l-91-18q-14-3-9-18Z" fill="url(#hide)"/>
+    <path d="M349 29l92 18q12 3 8 20l-4 14q-2 7-10 9M340 58q-2 9 8 11l86 17q6 1 8-9l4-18q1-7-7-9l-87-17q-7-1-8 7Z"/>
+    <path d="M452 47q10 3 6 19l-6 19 -8 3Z" fill="url(#h)"/>
+    <!-- Leather back -->
+    <path d="M270 208L292 94Q295 75 326 77L482 108Q509 113 502 144L477 262Q472 280 439 279L280 242Q263 239 270 208Z" fill="url(#hide)"/>
+    <path d="M314 81L464 112Q483 115 477 143L453 257Q450 271 433 270L282 236Q268 232 273 208L295 99Q299 82 314 81Z"/>
+    <path d="M315 86L460 116Q477 120 471 143L448 252Q445 265 432 264L286 231Q273 227 279 206L301 101Q304 87 315 86Z" stroke-dasharray="3 3"/>
+    <path d="M322 94L453 121Q468 125 464 143L443 245Q440 257 429 256L293 226Q280 223 286 202L307 105Q310 92 322 94Z" fill="url(#hide)"/>
+    <g transform="rotate(3 373 171)"><use href="#seam" x="327" y="101"/><use href="#seam" x="354" y="105"/><use href="#seam" x="381" y="110"/><use href="#seam" x="408" y="114"/><use href="#seam" x="435" y="118"/></g>
+    <path d="M480 115Q493 120 485 153L461 264 476 255 499 142Q504 118 480 115Z" fill="url(#h)"/>
+    <path d="M487 155l15-6 -20 104q-7 26-38 38l-2-24q17-6 23-24Z" fill="url(#steel)"/>
+    <use href="#rivet" x="492" y="163"/><use href="#rivet" x="474" y="244"/>
+    <!-- Seat -->
+    <path d="M151 243l2 28q2 15 19 18l135 35q20 5 40-4l117-45q12-6 11-26Z" fill="url(#steel)"/>
+    <path d="M147 235q0-16 25-22l99-25q9-3 26 0l153 34q19 5 18 21v16q0 9-17 16l-108 38q-17 6-40 0l-137-34q-19-4-19-19Z" fill="url(#hide)"/>
+    <path d="M154 226q-1 10 16 14l135 32q20 5 38-2l108-36M149 237q3 6 19 10l138 33q20 5 36-1l113-39M149 261q3 8 20 12l135 34q20 5 37-1l117-42M158 278l148 40q17 5 36-2l109-39"/>
+    <path d="M156 249l145 36v17l-145-36Z" fill="url(#h)" stroke="none"/>
+    <!-- Near arm and reclining mechanism -->
+    <path d="M330 223l134-47 1 83q1 15-14 24l-94 37q-26 10-27-11Z" fill="url(#steel)"/>
+    <path d="M338 231l117-40v65q0 15-10 19l-93 36q-14 5-14-7Z"/>
+    <path d="M350 241l94-34v47q0 9-9 13l-77 30q-8 3-8-7Z" fill="url(#h)"/>
+    <path d="M356 246l82-30v35q0 8-9 12l-66 25q-7 4-7-5Z"/>
+    <path d="M303 205Q301 193 318 187L432 153Q454 146 471 159Q478 164 475 181L473 189L346 235Q307 239 303 218Z" fill="url(#hide)"/>
+    <path d="M304 200q1 15 39 12l129-45M304 211q4 14 41 10l129-44M307 220q4 12 38 8l129-45M344 213l2 21"/>
+    <path d="M352 225l117-41v4l-117 42Z" fill="url(#v)"/>
+    <ellipse cx="449" cy="276" rx="17" ry="21"/><ellipse cx="449" cy="276" rx="13" ry="17" fill="url(#h)"/>
+    <path d="M446 273l58-37 5 8 -58 37Z"/><use href="#rivet" x="449" y="276"/>
+    <path d="M491 242l29-21q8-3 11 4t-3 11l-29 17q-8 3-8-11Z" fill="url(#steel)"/>
+    <use href="#rivet" x="348" y="303"/><use href="#rivet" x="168" y="281"/><use href="#rivet" x="311" y="317"/>
+  </g>
+</svg>

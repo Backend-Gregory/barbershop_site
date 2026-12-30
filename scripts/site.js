@@ -1,0 +1,158 @@
+import { $, api, escape, money, day, pretty } from './common.js'
+
+const cards = $('#cards')
+const modal = $('#booking')
+const content = $('#content')
+const error = $('[role=alert]')
+const icon = (id, style = '') => `<svg class="${style}" aria-hidden="true"><use href="/assets/icons.svg#${id}"/></svg>`
+let services = []
+let service, date, slot, name, phone, pending = false
+
+async function loadServices() {
+  services = await api('/services')
+  cards.innerHTML = services.map((item, index) => `
+    <article class="glass">
+      <div class="row">${icon(['scissors','razor','combo'][index % 3], 'tool')}<span class="duration">${icon('clock')}${item.duration} мин</span></div>
+      <h3>${escape(item.name)}</h3>
+      <p>${escape(item.description)}</p>
+      <div class="price">${money(item.price)}</div>
+      <button data-book="${item.id}" aria-label="Записаться на услугу ${escape(item.name)}">Записаться</button>
+    </article>`).join('')
+}
+function refresh() {
+  loadServices().catch(e => {
+    cards.textContent = e.message
+    const retry = document.createElement('button')
+    retry.textContent = 'Попробовать снова'
+    retry.onclick = refresh
+    cards.append(retry)
+  })
+}
+refresh()
+
+function show(step, title, markup, back) {
+  $('#step').textContent = step ? 'Шаг ' + step + ' из 4' : ''
+  $('#heading').textContent = title
+  error.textContent = ''
+  content.innerHTML = '<div class="stack">' + markup + (back ? '<button class="plain" id="back">Назад</button>' : '') + '</div>'
+  if (back) $('#back').onclick = back
+  if (!modal.open) modal.showModal()
+  $('#heading').focus()
+}
+async function choose() {
+  if (!services.length) {
+    show(1, 'Выбери услугу', 'Загрузка…')
+    try { await loadServices() } catch (e) {
+      if (!modal.open) return
+      show(1, 'Выбери услугу', '<button id="retry">Повторить</button>')
+      error.textContent = e.message
+      $('#retry').onclick = choose
+      return
+    }
+    if (!modal.open) return
+  }
+  show(1, 'Выбери услугу', services.map(s => `<button class="row" data-service="${s.id}">${escape(s.name)} <span>${money(s.price)}</span></button>`).join(''))
+}
+const summary = () => `<p>${escape(service.name)}<br>${service.duration} мин · ${money(service.price)}</p>`
+const visit = () => summary() + `<strong>${pretty(date)}, ${slot.time.slice(0,5)} (МСК)</strong>`
+function times() {
+  show(2, 'Дата и время', summary() + `<label>Дата визита<input type="date" min="${day()}" max="${day(60)}" value="${date}"></label>
+    <div class="choices"><button id="today">Сегодня</button><button id="tomorrow">Завтра</button></div>
+    <span>Свободное время (МСК)</span><div aria-live="polite" id="slots"></div>`, choose)
+  const input = $('#content input')
+  const list = $('#slots')
+  const shortcuts = [$('#today'), $('#tomorrow')]
+  shortcuts.forEach((button, offset) => {
+    button.onclick = () => {
+      input.value = day(offset)
+      input.onchange()
+    }
+  })
+  let version = 0
+  input.onchange = async () => {
+    const request = ++version
+    date = input.value
+    shortcuts.forEach((button, offset) => button.setAttribute('aria-pressed', date === day(offset)))
+    if (!date || !input.validity.valid) {
+      list.textContent = 'Выбери дату в пределах 60 дней.'
+      return
+    }
+    list.textContent = 'Ищем время…'
+    try {
+      const slots = await api('/slots?date=' + date + '&service_id=' + service.id)
+      if (version !== request) return
+      list.className = slots.length ? 'choices' : ''
+      list.textContent = slots.length ? '' : 'Нет свободного времени. Выбери другую дату.'
+      for (const item of slots) {
+        const button = document.createElement('button')
+        button.textContent = item.time.slice(0,5)
+        button.onclick = () => { slot = item; details() }
+        list.append(button)
+      }
+    } catch (e) {
+      if (version === request) list.textContent = e.message
+    }
+  }
+  input.onchange()
+}
+function details() {
+  show(3, 'Как с тобой связаться?', visit() + `<form>
+    <label>Имя<input name="client" autocomplete="given-name" maxlength="80" required pattern=".*\\S.*"></label>
+    <label>Телефон<input type="tel" name="phone" autocomplete="tel" maxlength="32" placeholder="+7 (999) 123-45-67" required></label>
+    <button class="primary">Проверить запись</button></form>`, times)
+  const form = $('#content form')
+  const fields = form.elements
+  fields.client.value = name
+  fields.phone.value = phone
+  form.oninput = () => {
+    name = fields.client.value
+    phone = fields.phone.value
+    fields.phone.setCustomValidity(/^[+]?[0-9]{10,15}$/.test(phone.replace(/[ ()-]/g,'')) ? '' : 'Укажи от 10 до 15 цифр, включая код страны.')
+  }
+  form.onsubmit = event => {
+    event.preventDefault()
+    form.oninput()
+    if (form.reportValidity()) confirmVisit()
+  }
+}
+function confirmVisit() {
+  show(4, 'Проверь запись', visit() + `<p>${escape(name)}<br>${escape(phone)}</p>
+    <button class="plain" data-policy>Политика конфиденциальности</button>
+    <button class="primary" id="save">Подтвердить запись</button>`, details)
+  $('#save').onclick = async () => {
+    if (pending) return
+    pending = true
+    modal.querySelectorAll('button').forEach(button => button.disabled = true)
+    try {
+      await api('/bookings', 'POST', {service_id:service.id, slot_id:slot.id, price:service.price, duration:service.duration, name, phone})
+      show(0, 'Запись подтверждена', visit() + '<p>Ждём тебя по адресу<br>Москва, ул. Тверская, 12</p><button class="primary" id="done">Готово</button>')
+      $('#done').onclick = () => modal.close()
+    } catch (e) {
+      times()
+      error.textContent = e.message
+    } finally {
+      pending = false
+      modal.querySelectorAll('button').forEach(button => button.disabled = false)
+    }
+  }
+}
+modal.oncancel = event => { if (pending) event.preventDefault() }
+modal.onclose = () => { name = phone = ''; content.replaceChildren() }
+document.addEventListener('click', event => {
+  const button = event.target.closest('button')
+  if (!button) return
+  if (button.matches('.close')) button.closest('dialog').close()
+  if (button.hasAttribute('data-policy')) $('#privacy').showModal()
+  if (button.hasAttribute('data-book')) {
+    const hour = Number(new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', timeZone: 'Europe/Moscow'}))
+    date = day(hour >= 21 ? 1 : 0)
+    name = phone = ''
+    if (!button.dataset.book) return choose()
+  }
+  const id = button.dataset.service || button.dataset.book
+  if (id) {
+    service = services.find(s => s.id === Number(id))
+    times()
+  }
+})
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')

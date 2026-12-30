@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Срез — управление</title>
+  <link rel="stylesheet" href="/styles/site.css">
+  <link rel="icon" href="/assets/icon-192.png">
+  <script type="module" src="/scripts/admin.js"></script>
+</head>
+<body class="admin wrap">
+  <header class="bar"><a href="/">← На сайт</a><button id="exit" hidden>Выйти</button></header>
+  <main>
+    <h2>Управление</h2>
+    <p role="alert"></p>
+    <form id="login">
+      <label>Пароль владельца<input type="password" autocomplete="current-password" required></label>
+      <button class="primary">Войти</button>
+    </form>
+    <div id="panel" hidden>
+      <div class="tabs">
+        <button data-tab="bookings">Записи</button>
+        <button data-tab="slots">Слоты</button>
+        <button data-tab="services">Услуги</button>
+      </div>
+      <div id="data" class="stack"></div>
+    </div>
+  </main>
+  <dialog class="glass" aria-labelledby="title">
+    <button class="close" aria-label="Закрыть">×</button>
+    <h2 id="title"></h2>
+    <form id="edit"></form>
+    <p role="alert"></p>
+  </dialog>
+</body>
+</html>

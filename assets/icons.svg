@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><path d="M4 3h4l2 5-3 3q2 4 6 6l3-3 5 2v4q0 2-3 2C10 21 3 14 2 6q0-3 2-3Z"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="date" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h.1M8 17h1m3 0h1"/></symbol>
+  <symbol id="scissors" viewBox="0 0 36 36"><circle cx="8" cy="26" r="5"/><circle cx="26" cy="26" r="5"/><path d="M12 23 29 4q2 4-4 10L12 25M22 24 5 4q-2 5 5 11l4 4m5 0 3 6M29 30l4 3"/></symbol>
+  <symbol id="razor" viewBox="0 0 36 36"><path d="m4 6 26 8-2 6L8 15Q2 14 4 6Zm3 5 21 7m1-1q6 0 2 6L9 32Q2 33 3 28l25-10m2-3 4-1"/></symbol>
+  <symbol id="combo" viewBox="0 0 36 36"><path d="m3 23 20-20 6 6L9 29Zm5-1 3 3m0-6 3 3m0-6 3 3m0-6 3 3m0-6 3 3m0-6 3 3M31 15 15 31q4 2 7-1l10-10Z"/></symbol>
+</svg>

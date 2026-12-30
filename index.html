@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Срез — барбершоп в Москве | Онлайн-запись</title>
+  <meta name="description" content="Мужские стрижки и оформление бороды на Тверской. Выберите услугу и свободное время без регистрации.">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="stylesheet" href="/styles/site.css">
+  <script type="module" src="/scripts/site.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap bar">
+    <a class="brand" href="/" aria-label="Срез, барбершоп"><i></i><span>СРЕЗ<small>BARBERSHOP</small></span></a>
+    <nav aria-label="Главное меню"><a href="#services">Услуги</a><button class="plain" data-book>Онлайн-запись</button><a href="#contacts">Контакты</a></nav>
+    <a class="phone" href="tel:+74950000000"><svg aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg>+7 (495) 000-00-00</a>
+  </div></header>
+  <main>
+    <section class="hero"><div class="wrap stage">
+      <div class="intro">
+        <a class="location" href="#contacts"><svg aria-hidden="true"><use href="/assets/icons.svg#pin"/></svg>Москва, ул. Тверская, 12</a>
+        <h1>Запишись<br>к барберу<br><span>за 30 секунд</span></h1>
+        <p>Выбери услугу и удобное время.<br>Без звонков и регистрации.</p>
+        <button class="primary big" data-book><svg aria-hidden="true"><use href="/assets/icons.svg#date"/></svg>Записаться</button>
+      </div>
+      <div class="drawing"><img src="/assets/chair.svg" width="600" height="540" alt="Чертёж винтажного кресла барбера"></div>
+    </div></section>
+    <section id="services" class="wrap section">
+      <h2>Услуги</h2>
+      <div id="cards" aria-live="polite">Загружаем услуги…</div>
+    </section>
+    <section id="contacts" class="wrap section">
+      <div><h2>Контакты</h2>
+        <address>Москва, ул. Тверская, 12</address>
+        <p>Ежедневно с 10:00 до 21:00</p>
+        <a class="phone" href="tel:+74950000000"><svg aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg>+7 (495) 000-00-00</a>
+      </div>
+      <iframe loading="lazy" title="Тверская, 12 на Яндекс Картах" src="https://yandex.ru/map-widget/v1/?text=Москва%2C%20Тверская%20улица%2C%2012&amp;z=16" referrerpolicy="no-referrer"></iframe>
+    </section>
+  </main>
+  <footer class="wrap bar"><span>© 2026 Срез</span><button class="plain" data-policy>Политика конфиденциальности</button></footer>
+  <div class="sticky"><button class="primary big" data-book><svg aria-hidden="true"><use href="/assets/icons.svg#date"/></svg>Записаться</button></div>
+  <dialog id="booking" aria-labelledby="heading" class="glass">
+    <button class="close" aria-label="Закрыть">×</button>
+    <div id="step"></div>
+    <h2 id="heading" tabindex="-1"></h2>
+    <div id="content"></div>
+    <p role="alert"></p>
+  </dialog>
+  <dialog id="privacy" aria-labelledby="policy" class="glass">
+    <button class="close" aria-label="Закрыть">×</button>
+    <h2 id="policy">Политика конфиденциальности</h2>
+    <p>Барбершоп «Срез» хранит имя, телефон, выбранную услугу, время и статус визита для организации записи и связи с вами. Владелец видит эти данные в закрытом разделе.</p>
+    <p>Чтобы исправить или удалить данные, позвоните по номеру +7 (495) 000-00-00.</p>
+    <p>Карту загружает сервис Яндекс Карты. При загрузке он получает IP-адрес и технические данные браузера.</p>
+  </dialog>
+</body>
+</html>
