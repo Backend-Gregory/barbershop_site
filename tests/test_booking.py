@@ -61,5 +61,30 @@ def test_schedule(client):
     assert client.patch(edit, json={'slot_id': 2}, headers=auth).is_success
     assert client.get(url).json() == slots[:1] + slots[4:]
     assert client.patch(edit, json={'slot_id': None}, headers=auth).is_success
+    assert client.get('/admin/bookings', headers=auth).json() == []
+    assert client.post(edit + '/complete', headers=auth).status_code == 409
     assert client.patch('/admin/slots/4', json={'blocked': False}, headers=auth).is_success
     assert client.get(url).json() == slots
+
+
+def test_complete_booking(client):
+    auth = {'X-Admin-Password': 'testing'}
+    service = dict(name='Стрижка', duration=60, price=1600, description='Тест')
+    assert client.post('/admin/services', json=service, headers=auth).is_success
+    date = now().date() + timedelta(days=1)
+    url = f'/slots?date={date}'
+    slots = client.get(url).json()
+    payload = dict(name='Test', phone='+70000000000', service_id=1, slot_id=slots[0]['id'])
+    assert client.post('/bookings', json=payload).status_code == 201
+    booking = client.get('/admin/bookings', headers=auth).json()[0]
+    edit = '/admin/bookings/' + str(booking['id'])
+    assert client.post(edit + '/complete').status_code == 401
+    assert client.get('/admin/bookings', headers=auth).json() == [booking]
+    assert client.post(edit + '/complete', headers=auth).is_success
+    assert client.get('/admin/bookings', headers=auth).json() == []
+    # Finishing an appointment does not reopen its reserved time.
+    assert client.get(url).json() == slots[2:]
+    assert client.post(edit + '/complete', headers=auth).is_success
+    assert client.patch(edit, json={'slot_id': None}, headers=auth).status_code == 409
+    assert client.patch(edit, json={'slot_id': slots[2]['id']}, headers=auth).status_code == 409
+    assert client.post('/admin/bookings/999999/complete', headers=auth).status_code == 404

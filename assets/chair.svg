@@ -8,13 +8,23 @@
     <g id="stud"><circle r="3" fill="#171513"/><path stroke-width=".8" d="M-7 -5 -3 -2M3 2 7 5M-6 4 -3 2M3 -2 6 -5"/></g>
     <g id="seam"><path d="M0 0 Q-5 25 -10 60T-19 119 M4 1 Q-1 26 -6 61T-15 120" stroke-width="1"/><use href="#stud" x="-5" y="35"/><use href="#stud" x="-12" y="80"/></g>
   </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .outline { stroke-dasharray: 1352; animation: trace 1.35s ease-out backwards; }
+      .ticks { animation: dial 1.8s ease-out backwards; }
+      .chair { animation: develop 950ms 90ms ease-out backwards; }
+      @keyframes trace { from { stroke-dashoffset: 1352; } }
+      @keyframes dial { from { stroke-dashoffset: 96; opacity: 0; } }
+      @keyframes develop { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+    }
+  </style>
   <g stroke-width=".8" opacity=".48">
-    <circle cx="300" cy="272" r="215"/><circle cx="300" cy="272" r="231" stroke-dasharray="1 7"/>
+    <circle class="outline" cx="300" cy="272" r="215"/><circle class="ticks" cx="300" cy="272" r="231" stroke-dasharray="1 7"/>
     <path stroke-dasharray="11 6 2 6" d="M22 272H580M300 12V524M54 396 544 181M55 211 530 327"/>
     <path d="M64 42H536M64 493H536M60 63V472M540 63V472M51 72 60 63 69 72M531 463 540 472 549 463M60 472l-9-9m9 9 9-9M531 72l9-9 9 9M508 138H558M497 393H558M40 330H131M40 211H137"/>
   </g>
   <path d="M51 42h18m-9-9v18M531 42h18m-9-9v18M51 493h18m-9-9v18M531 493h18m-9-9v18"/>
-  <g fill="#171510">
+  <g class="chair" fill="#171510">
     <!-- Cast base and hydraulic column -->
     <path d="M181 439v9a132 35 0 0 0 264 0v-9Z" fill="url(#v)"/>
     <ellipse cx="313" cy="439" rx="132" ry="35"/><ellipse cx="313" cy="438" rx="127" ry="32"/>

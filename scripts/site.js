@@ -8,6 +8,19 @@ const icon = (id, style = '') => `<svg class="${style}" aria-hidden="true"><use 
 let services = []
 let service, date, slot, name, phone, pending = false
 
+const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+const reveal = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue
+    reveal.unobserve(target)
+    if (motion.matches && !target.matches(':focus-within')) target.classList.add('arrive')
+  }
+})
+function observeSections(selector) {
+  if (reveal) document.querySelectorAll(selector).forEach(element => reveal.observe(element))
+}
+observeSections('#services h2, #contacts > *')
+
 async function loadServices() {
   services = await api('/services')
   cards.innerHTML = services.map((item, index) => `
@@ -18,6 +31,7 @@ async function loadServices() {
       <div class="price">${money(item.price)}</div>
       <button data-book="${item.id}" aria-label="Записаться на услугу ${escape(item.name)}">Записаться</button>
     </article>`).join('')
+  observeSections('#cards article')
 }
 function refresh() {
   loadServices().catch(e => {
@@ -31,6 +45,10 @@ function refresh() {
 refresh()
 
 function show(step, title, markup, back) {
+  const previous = Number(modal.dataset.step)
+  modal.dataset.direction = modal.open && step && step < previous ? 'back' : 'forward'
+  modal.dataset.step = step
+  modal.style.setProperty('--progress', (step || 4) / 4)
   $('#step').textContent = step ? 'Шаг ' + step + ' из 4' : ''
   $('#heading').textContent = title
   error.textContent = ''
@@ -124,8 +142,12 @@ function confirmVisit() {
     pending = true
     modal.querySelectorAll('button').forEach(button => button.disabled = true)
     try {
-      await api('/bookings', 'POST', {service_id:service.id, slot_id:slot.id, price:service.price, duration:service.duration, name, phone})
-      show(0, 'Запись подтверждена', visit() + '<p>Ждём тебя по адресу<br>Москва, ул. Тверская, 12</p><button class="primary" id="done">Готово</button>')
+      const result = await api('/bookings', 'POST', {service_id:service.id, slot_id:slot.id, price:service.price, duration:service.duration, name, phone})
+      show(0, 'Запись подтверждена', visit() + '<p>Ждём тебя по адресу<br>Москва, ул. Тверская, 12</p>' +
+        (result.telegram_url ? `<p>Узнай о переносе или отмене в Telegram. Открой бота и нажми «Старт». Без этого уведомления не придут.</p>
+        <a class="primary telegram-link" href="${escape(result.telegram_url)}" target="_blank" rel="noopener noreferrer">Подключить уведомления в Telegram</a>
+        <p>Это личная ссылка для твоей записи. Не пересылай её другим.</p>` : '') +
+        '<button id="done">Готово</button>')
       $('#done').onclick = () => modal.close()
     } catch (e) {
       times()

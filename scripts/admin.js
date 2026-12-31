@@ -69,19 +69,26 @@ function openEditor(title, body, submit, save) {
 function listBookings(rows) {
   data.innerHTML = rows.map(b => `<div class="row">
     <div><strong>${b.date.split('-').reverse().join('.')} в ${b.time.slice(0,5)}</strong><span>${escape(b.status)}</span></div>
-    <div>${escape(b.name)}<span>${escape(b.phone)}</span></div>
+    <div>${escape(b.name)}<span>${escape(b.phone)}</span><span>${b.telegram_connected ? 'Telegram подключён' : 'Telegram не подключён'}</span></div>
     <div>${escape(b.service)}<span>${money(b.price)} · ${b.duration} мин</span></div>
-    ${b.status === 'Подтверждена' ? '<button data-move>Перенести</button><button data-cancel>Отменить</button>' : ''}
+    <button data-complete>Выполнено</button><button data-move>Перенести</button><button data-cancel>Отменить</button>
   </div>`).join('') || '<p>Записей пока нет.</p>'
   data.querySelectorAll('.row').forEach((row, i) => {
     const b = rows[i]
     if (!row.querySelector('[data-move]')) return
     const update = slot_id => request('bookings/' + b.id, 'PATCH', {slot_id})
+    const notification = b.telegram_connected
+      ? '<p>Клиенту будет отправлено уведомление в Telegram.</p>'
+      : '<p>Клиент не подключил Telegram. Сообщите ему об изменении по телефону.</p>'
+    row.querySelector('[data-complete]').onclick = () => openEditor('Отметить запись выполненной?',
+      `<p>${escape(b.name)}, ${pretty(b.date)} в ${b.time.slice(0,5)}. Запись исчезнет из рабочего списка.</p>
+      <button type="button" id="keep">Оставить запись</button>`, 'Выполнено',
+      () => request('bookings/' + b.id + '/complete', 'POST'))
     row.querySelector('[data-cancel]').onclick = () => openEditor('Отменить запись?',
-      `<p>${escape(b.name)}, ${pretty(b.date)} в ${b.time.slice(0,5)}. Время снова станет доступным.</p>
+      `<p>${escape(b.name)}, ${pretty(b.date)} в ${b.time.slice(0,5)}. Время снова станет доступным.</p>${notification}
       <button type="button" id="keep">Оставить запись</button>`, 'Отменить запись', () => update(null))
     row.querySelector('[data-move]').onclick = () => {
-      openEditor('Перенести запись', calendar(b.date) + '<label>Новое время<select required name="slot"></select></label>',
+      openEditor('Перенести запись', calendar(b.date) + '<label>Новое время<select required name="slot"></select></label>' + notification,
         'Перенести', values => update(Number(values.slot)))
       const input = $('#edit input')
       const select = $('#edit select')

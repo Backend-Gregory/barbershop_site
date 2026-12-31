@@ -14,6 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from database import Booking, Service, Slot, session
+from telegram_notifications import connect_link, notify_change, notify_owner
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv('CORS_ORIGINS', '').split(','),
@@ -146,15 +147,18 @@ def free_slots(date: date, service_id: int | None = None, db: Session = Depends(
 
 
 @app.post('/bookings', status_code=201)
-def book(data: NewBooking, db: Session = Depends(session)):
+def book(data: NewBooking, response: Response, db: Session = Depends(session)):
+    response.headers['Cache-Control'] = 'no-store'
     service = require(db.get(Service, data.service_id, with_for_update={'read': True}))
     if data.price not in (None, service.price) or data.duration not in (None, service.duration):
         raise HTTPException(409, 'Условия изменились. Обновите страницу и проверьте цену и время.')
     booking = Booking(name=data.name, phone=data.phone, service_id=service.id,
                       service=service.name, price=service.price, duration=service.duration)
     reserve(db, booking, data.slot_id)
+    telegram_url = connect_link(booking)
+    notify_owner(db, booking, db.get(Slot, booking.slot_id))
     db.commit()
-    return {'ok': True}
+    return {'ok': True, 'telegram_url': telegram_url}
 
 
 @admin.post('/services')
@@ -174,12 +178,21 @@ def edit_service(service_id: int, data: ServiceData, db: Session = Depends(sessi
 @admin.get('/bookings')
 def bookings(db: Session = Depends(session)):
     rows = db.execute(select(Booking, Slot).join(Slot, Booking.slot_id == Slot.id)
+                      .where(Booking.cancelled.is_(False), Booking.completed.is_(False))
                       .order_by(Slot.date, Slot.time))
     return [dict(id=b.id, date=s.date, time=s.time, name=b.name, phone=b.phone,
                  service=b.service, duration=b.duration, price=b.price,
-                 status='Отменена' if b.cancelled else 'Завершена' if
-                 datetime.combine(s.date, s.time) + timedelta(minutes=b.duration) <= now()
-                 else 'Подтверждена') for b, s in rows]
+                 telegram_connected=b.telegram_chat_id is not None,
+                 status='Подтверждена') for b, s in rows]
+
+
+@admin.post('/bookings/{booking_id}/complete')
+def complete(booking_id: int, db: Session = Depends(session)):
+    booking = require(db.get(Booking, booking_id, with_for_update=True))
+    if booking.cancelled:
+        raise HTTPException(409, 'Запись уже отменена.')
+    booking.completed = True
+    db.commit()
 
 
 @admin.patch('/bookings/{booking_id}')
@@ -187,8 +200,12 @@ def change(booking_id: int, data: Change, db: Session = Depends(session)):
     booking = require(db.get(Booking, booking_id, with_for_update=True))
     if booking.cancelled:
         raise HTTPException(409, 'Запись уже отменена.')
+    if booking.completed:
+        raise HTTPException(409, 'Запись уже выполнена.')
     # Lock both days chronologically before moving, including overlapping intervals.
-    days = {db.get(Slot, booking.slot_id).date}
+    previous = db.get(Slot, booking.slot_id)
+    previous_id = booking.slot_id
+    days = {previous.date}
     if data.slot_id is not None:
         days.add(require(db.get(Slot, data.slot_id)).date)
     rows = db.scalars(select(Slot).where(Slot.date.in_(days)).order_by(Slot.date, Slot.time)
@@ -201,6 +218,8 @@ def change(booking_id: int, data: Change, db: Session = Depends(session)):
         booking.cancelled = True
     else:
         reserve(db, booking, data.slot_id)
+    if data.slot_id != previous_id:
+        notify_change(db, booking, previous, db.get(Slot, data.slot_id) if data.slot_id is not None else None)
     db.commit()
 
 
