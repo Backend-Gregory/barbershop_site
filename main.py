@@ -14,7 +14,6 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from database import Booking, Service, Slot, session
-from telegram_notifications import connect_link, notify_change, notify_owner
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv('CORS_ORIGINS', '').split(','),
@@ -155,10 +154,8 @@ def book(data: NewBooking, response: Response, db: Session = Depends(session)):
     booking = Booking(name=data.name, phone=data.phone, service_id=service.id,
                       service=service.name, price=service.price, duration=service.duration)
     reserve(db, booking, data.slot_id)
-    telegram_url = connect_link(booking)
-    notify_owner(db, booking, db.get(Slot, booking.slot_id))
     db.commit()
-    return {'ok': True, 'telegram_url': telegram_url}
+    return {'ok': True}
 
 
 @admin.post('/services')
@@ -182,7 +179,6 @@ def bookings(db: Session = Depends(session)):
                       .order_by(Slot.date, Slot.time))
     return [dict(id=b.id, date=s.date, time=s.time, name=b.name, phone=b.phone,
                  service=b.service, duration=b.duration, price=b.price,
-                 telegram_connected=b.telegram_chat_id is not None,
                  status='Подтверждена') for b, s in rows]
 
 
@@ -204,7 +200,6 @@ def change(booking_id: int, data: Change, db: Session = Depends(session)):
         raise HTTPException(409, 'Запись уже выполнена.')
     # Lock both days chronologically before moving, including overlapping intervals.
     previous = db.get(Slot, booking.slot_id)
-    previous_id = booking.slot_id
     days = {previous.date}
     if data.slot_id is not None:
         days.add(require(db.get(Slot, data.slot_id)).date)
@@ -218,8 +213,6 @@ def change(booking_id: int, data: Change, db: Session = Depends(session)):
         booking.cancelled = True
     else:
         reserve(db, booking, data.slot_id)
-    if data.slot_id != previous_id:
-        notify_change(db, booking, previous, db.get(Slot, data.slot_id) if data.slot_id is not None else None)
     db.commit()
 
 

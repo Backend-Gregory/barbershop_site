@@ -9,22 +9,74 @@ let services = []
 let service, date, slot, name, phone, pending = false
 
 const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+const root = document.documentElement
+const hero = $('.hero')
+const drawing = $('.drawing')
+const header = $('.top')
+const pointer = matchMedia('(hover: hover) and (pointer: fine)')
+let scrollFrame = 0
+function paintScroll() {
+  scrollFrame = 0
+  const distance = root.scrollHeight - root.clientHeight
+  root.style.setProperty('--reading-progress', distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0)
+  header.classList.toggle('is-scrolled', scrollY > 24)
+  if (motion.matches) {
+    const progress = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / hero.offsetHeight))
+    drawing.style.setProperty('--chair-y', progress * 36 + 'px')
+    drawing.style.setProperty('--chair-scale', 1 + progress * .035)
+  }
+}
+function scheduleScroll() {
+  if (!scrollFrame) scrollFrame = requestAnimationFrame(paintScroll)
+}
+addEventListener('scroll', scheduleScroll, {passive: true})
+addEventListener('resize', scheduleScroll, {passive: true})
+if ('ResizeObserver' in window) new ResizeObserver(scheduleScroll).observe(document.body)
+paintScroll()
+
+function resetChair() {
+  for (const property of ['--chair-rx', '--chair-ry', '--chair-y', '--chair-scale']) drawing.style.removeProperty(property)
+}
+drawing.addEventListener('pointermove', event => {
+  if (!motion.matches || !pointer.matches || event.pointerType === 'touch') return
+  const rect = drawing.getBoundingClientRect()
+  drawing.style.setProperty('--chair-rx', (0.5 - (event.clientY - rect.top) / rect.height) * 5 + 'deg')
+  drawing.style.setProperty('--chair-ry', ((event.clientX - rect.left) / rect.width - 0.5) * 7 + 'deg')
+})
+drawing.addEventListener('pointerleave', resetChair)
+pointer.addEventListener('change', resetChair)
+motion.addEventListener('change', () => {
+  resetChair()
+  if (!motion.matches) {
+    document.getAnimations().forEach(animation => animation.cancel())
+    document.querySelectorAll('.arrive').forEach(element => element.classList.remove('arrive'))
+  }
+  scheduleScroll()
+})
+
 const reveal = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
   for (const {target, isIntersecting} of entries) {
     if (!isIntersecting) continue
     reveal.unobserve(target)
-    if (motion.matches && !target.matches(':focus-within')) target.classList.add('arrive')
+    if (motion.matches && !target.matches(':focus-within')) {
+      target.classList.add('arrive')
+      target.addEventListener('animationend', function finish(event) {
+        if (event.target !== target) return
+        target.classList.remove('arrive')
+        target.removeEventListener('animationend', finish)
+      })
+    }
   }
 })
 function observeSections(selector) {
   if (reveal) document.querySelectorAll(selector).forEach(element => reveal.observe(element))
 }
-observeSections('#services h2, #contacts > *')
+observeSections('.section-heading, #contacts > *, footer')
 
 async function loadServices() {
   services = await api('/services')
   cards.innerHTML = services.map((item, index) => `
-    <article class="glass">
+    <article class="service-card" style="--stagger: ${index % 3 * 75}ms">
       <div class="row">${icon(['scissors','razor','combo'][index % 3], 'tool')}<span class="duration">${icon('clock')}${item.duration} мин</span></div>
       <h3>${escape(item.name)}</h3>
       <p>${escape(item.description)}</p>
@@ -53,6 +105,7 @@ function show(step, title, markup, back) {
   $('#heading').textContent = title
   error.textContent = ''
   content.innerHTML = '<div class="stack">' + markup + (back ? '<button class="plain" id="back">Назад</button>' : '') + '</div>'
+  content.querySelectorAll('.stack > *').forEach((element, index) => element.style.setProperty('--stagger', Math.min(index, 5) * 25 + 'ms'))
   if (back) $('#back').onclick = back
   if (!modal.open) modal.showModal()
   $('#heading').focus()
@@ -101,8 +154,9 @@ function times() {
       if (version !== request) return
       list.className = slots.length ? 'choices' : ''
       list.textContent = slots.length ? '' : 'Нет свободного времени. Выбери другую дату.'
-      for (const item of slots) {
+      for (const [index, item] of slots.entries()) {
         const button = document.createElement('button')
+        button.style.setProperty('--stagger', Math.min(index, 6) * 20 + 'ms')
         button.textContent = item.time.slice(0,5)
         button.onclick = () => { slot = item; details() }
         list.append(button)
@@ -142,11 +196,9 @@ function confirmVisit() {
     pending = true
     modal.querySelectorAll('button').forEach(button => button.disabled = true)
     try {
-      const result = await api('/bookings', 'POST', {service_id:service.id, slot_id:slot.id, price:service.price, duration:service.duration, name, phone})
-      show(0, 'Запись подтверждена', visit() + '<p>Ждём тебя по адресу<br>Москва, ул. Тверская, 12</p>' +
-        (result.telegram_url ? `<p>Узнай о переносе или отмене в Telegram. Открой бота и нажми «Старт». Без этого уведомления не придут.</p>
-        <a class="primary telegram-link" href="${escape(result.telegram_url)}" target="_blank" rel="noopener noreferrer">Подключить уведомления в Telegram</a>
-        <p>Это личная ссылка для твоей записи. Не пересылай её другим.</p>` : '') +
+      await api('/bookings', 'POST', {service_id:service.id, slot_id:slot.id, price:service.price, duration:service.duration, name, phone})
+      show(0, 'Запись подтверждена', '<svg class="success-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="m19 32 9 9 17-18"/></svg>' + visit() +
+        '<p>Ждём тебя по адресу<br>Москва, ул. Тверская, 12</p><p>Сохрани дату и время визита. Чтобы изменить запись, позвони нам.</p>' +
         '<button id="done">Готово</button>')
       $('#done').onclick = () => modal.close()
     } catch (e) {

@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from sqlalchemy import (BigInteger, Boolean, Column, Date, DateTime, ForeignKey, Integer, String, Time,
+from sqlalchemy import (Boolean, Column, Date, ForeignKey, Integer, String, Time,
                         UniqueConstraint, create_engine, false)
 from sqlalchemy.orm import DeclarativeBase, Session
 
@@ -49,23 +49,3 @@ class Booking(Base):
     duration = Column(Integer, nullable=False)
     cancelled = Column(Boolean, nullable=False, server_default=false())
     completed = Column(Boolean, nullable=False, server_default=false())
-    telegram_chat_id = Column(BigInteger)
-    telegram_token_hash = Column(String(64), unique=True)
-    telegram_token_expires_at = Column(DateTime)
-
-
-class TelegramMessage(Base):
-    __tablename__ = 'telegram_messages'
-    id = Column(Integer, primary_key=True)
-    chat_id = Column(BigInteger, nullable=False)
-    text = Column(String(4096), nullable=False)
-    status = Column(String(16), nullable=False, server_default='pending', index=True)
-    attempts = Column(Integer, nullable=False, server_default='0')
-    available_at = Column(DateTime, nullable=False)
-
-
-class TelegramCursor(Base):
-    __tablename__ = 'telegram_cursor'
-    id = Column(Integer, primary_key=True)
-    offset = Column(BigInteger, nullable=False, server_default='0')
-    paused_until = Column(DateTime)
