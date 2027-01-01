@@ -1,4 +1,5 @@
 import { $, api, escape, money, day, pretty } from './common.js'
+import './motion.js'
 
 const cards = $('#cards')
 const modal = $('#booking')
@@ -84,6 +85,7 @@ async function loadServices() {
       <button data-book="${item.id}" aria-label="Записаться на услугу ${escape(item.name)}">Записаться</button>
     </article>`).join('')
   observeSections('#cards article')
+  if (!services.length) cards.innerHTML = '<p>Услуги скоро появятся. Позвони нам, чтобы уточнить запись.</p>'
 }
 function refresh() {
   loadServices().catch(e => {
@@ -121,6 +123,10 @@ async function choose() {
       return
     }
     if (!modal.open) return
+  }
+  if (!services.length) {
+    show(1, 'Выбери услугу', '<p>Пока нет доступных услуг. Позвони нам, чтобы уточнить запись.</p>')
+    return
   }
   show(1, 'Выбери услугу', services.map(s => `<button class="row" data-service="${s.id}">${escape(s.name)} <span>${money(s.price)}</span></button>`).join(''))
 }

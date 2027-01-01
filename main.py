@@ -17,7 +17,7 @@ from database import Booking, Service, Slot, session
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv('CORS_ORIGINS', '').split(','),
-                   allow_methods=['GET', 'POST', 'PATCH'],
+                   allow_methods=['GET', 'POST', 'PATCH', 'DELETE'],
                    allow_headers=['Content-Type', 'X-Admin-Password'])
 for folder in ('assets', 'styles', 'scripts'):
     app.mount('/' + folder, StaticFiles(directory=folder))
@@ -97,6 +97,11 @@ def require(item):
     return item
 
 
+def active_service(db, service_id, **options):
+    service = require(db.get(Service, service_id, **options))
+    return require(None if service.deleted else service)
+
+
 def schedule(db, day, lock=False):
     if not now().date() <= day <= now().date() + timedelta(days=60):
         raise HTTPException(400, 'Выберите дату в ближайшие 60 дней.')
@@ -136,19 +141,19 @@ def reserve(db, booking, target):
 
 @app.get('/services')
 def services(db: Session = Depends(session)):
-    return db.scalars(select(Service).order_by(Service.id)).all()
+    return db.scalars(select(Service).where(Service.deleted.is_(False)).order_by(Service.id)).all()
 
 
 @app.get('/slots')
 def free_slots(date: date, service_id: int | None = None, db: Session = Depends(session)):
-    duration = require(db.get(Service, service_id)).duration if service_id is not None else 30
+    duration = active_service(db, service_id).duration if service_id is not None else 30
     return [dict(id=w[0].id, time=w[0].time) for w in available(schedule(db, date), duration)]
 
 
 @app.post('/bookings', status_code=201)
 def book(data: NewBooking, response: Response, db: Session = Depends(session)):
     response.headers['Cache-Control'] = 'no-store'
-    service = require(db.get(Service, data.service_id, with_for_update={'read': True}))
+    service = active_service(db, data.service_id, with_for_update={'read': True})
     if data.price not in (None, service.price) or data.duration not in (None, service.duration):
         raise HTTPException(409, 'Условия изменились. Обновите страницу и проверьте цену и время.')
     booking = Booking(name=data.name, phone=data.phone, service_id=service.id,
@@ -166,9 +171,17 @@ def add_service(data: ServiceData, db: Session = Depends(session)):
 
 @admin.patch('/services/{service_id}')
 def edit_service(service_id: int, data: ServiceData, db: Session = Depends(session)):
-    service = require(db.get(Service, service_id, with_for_update=True))
+    service = active_service(db, service_id, with_for_update=True)
     for key, value in data.model_dump().items():
         setattr(service, key, value)
+    db.commit()
+
+
+@admin.delete('/services/{service_id}', status_code=204)
+def delete_service(service_id: int, db: Session = Depends(session)):
+    # Retain the foreign key and booking snapshots, including upcoming visits.
+    service = require(db.get(Service, service_id, with_for_update=True))
+    service.deleted = True
     db.commit()
 
 

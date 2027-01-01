@@ -1,5 +1,5 @@
-const version = 'srez-v4'
-const files = ['/', '/manifest.json', '/styles/site.css', '/scripts/site.js', '/scripts/common.js',
+const version = 'srez-v5'
+const files = ['/', '/manifest.json', '/styles/site.css', '/scripts/site.js', '/scripts/common.js', '/scripts/motion.js',
   '/assets/icons.svg', '/assets/chair.svg', '/assets/icon-192.png', '/assets/icon-512.png',
   ...['inter', 'jetbrains-mono'].flatMap(font => ['latin', 'cyrillic'].map(set =>
     '/assets/' + font + '-' + set + '-wght-normal.woff2'))]

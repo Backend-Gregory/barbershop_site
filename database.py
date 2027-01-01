@@ -24,6 +24,7 @@ class Service(Base):
     price = Column(Integer, nullable=False)
     duration = Column(Integer, nullable=False)
     description = Column(String(300), nullable=False)
+    deleted = Column(Boolean, nullable=False, server_default=false())
 
 
 class Slot(Base):

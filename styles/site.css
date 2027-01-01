@@ -52,6 +52,11 @@ a:hover,button:hover { color: var(--accent); border-color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .primary { background: var(--accent); color: var(--bg-grouped); border: 0; font-weight: 700; }
 .primary:hover { background: var(--label); color: var(--bg-grouped); }
+.danger { color: #ffb4ab; border-color: #a8635b; }
+.danger:hover { color: #ffe7e3; background: #532b28; border-color: #ffb4ab; }
+button { position: relative; overflow: hidden; }
+.button-ripple { position: absolute; border-radius: 50%; background: currentColor; pointer-events: none; opacity: 0; translate: -50% -50%; }
+.service-card::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(240px circle at var(--spot-x,50%) var(--spot-y,0%),#c8a97e20,transparent 75%); }
 .big { min-height: 60px; min-width: 232px; border-radius: 4px; font-size: 1.125rem; gap: 14px; }
 .wrap { width: min(86%, 1240px); margin: auto; }
 .top,.hero,.section { border-bottom: 1px solid var(--separator); }
@@ -214,6 +219,28 @@ input::placeholder,textarea::placeholder { color: var(--label-2); }
     from { opacity: 0; translate: 0 26px; }
   }
   @keyframes fade-in { from { opacity: 0; } }
+  @keyframes ripple-out {
+    from { transform: scale(0); opacity: .2; }
+    to { transform: scale(1); opacity: 0; }
+  }
+  @keyframes ambient-in {
+    from { opacity: 0; transform: scale(.85) rotate(-4deg); }
+    to { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  .button-ripple { animation: ripple-out 550ms ease-out forwards; }
+  .service-card::after { transition: opacity 300ms; }
+  .service-card.has-spotlight::after { opacity: 1; }
+  .drawing::before { animation: ambient-in 1800ms var(--ease-out) backwards; }
+  .admin main > h2, .admin #login, .admin #panel { animation: arrive 450ms var(--ease-out) backwards; }
+  .admin #login { animation-delay: 70ms; }
+  .list-item { animation: arrive 350ms var(--ease-out) var(--stagger,0ms) backwards; }
+  .list-item:focus-within { animation: none; }
+  .admin .row { transition: background-color 200ms, border-color 200ms; }
+  .admin .row:focus-within { border-color: var(--accent); }
+  .choices button { transition: background-color 180ms, border-color 180ms, transform 220ms var(--ease-out), box-shadow 220ms; }
+  .choices button[aria-pressed=true] { box-shadow: 0 0 0 3px #c8a97e18; }
+  textarea, select { transition: border-color 180ms, box-shadow 220ms; }
+  textarea:focus, select:focus { box-shadow: 0 0 0 5px #c8a97e22; }
   @keyframes title-in {
     from { opacity: 0; transform: translateY(105%) rotate(2deg); }
   }
@@ -236,7 +263,7 @@ input::placeholder,textarea::placeholder { color: var(--label-2); }
   .intro p { animation-delay: 220ms; }
   .intro button, .sticky { animation-delay: 300ms; }
   .drawing img { animation: chair-in 1s var(--ease-out) 120ms backwards; }
-  .drawing::before { animation: fade-in 1.2s ease-out; }
+  .brand i { animation: title-in 650ms var(--ease-out) backwards; }
   .chair-scene { transition: transform 350ms var(--ease-out); }
   .arrive { animation: arrive 700ms var(--ease-out) var(--stagger,0ms) backwards; }
   .section-heading.arrive .eyebrow { animation: arrive 600ms var(--ease-out) backwards; }
@@ -253,6 +280,10 @@ input::placeholder,textarea::placeholder { color: var(--label-2); }
   button:enabled:active { transform: scale(.97); }
   input:focus { box-shadow: 0 0 0 5px #c8a97e22; }
   @media (hover: hover) and (pointer: fine) {
+    .admin .row:hover { background-color: #c8a97e08; border-color: #c8a97e66; }
+    .choices button:enabled:hover { transform: translateY(-3px); box-shadow: 0 6px 16px #0003; }
+    .phone svg { transition: transform 250ms var(--ease-out); }
+    .phone:hover svg { transform: rotate(-12deg); }
     nav > * { position: relative; }
     nav > *::after {
       content: ''; position: absolute; inset: auto 0 3px; height: 1px;

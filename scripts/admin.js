@@ -1,4 +1,5 @@
 import { $, api, escape, money, day, pretty } from './common.js'
+import './motion.js'
 
 const dialog = $('dialog')
 const edit = $('#edit')
@@ -41,21 +42,33 @@ async function display(tab) {
     if (tab === 'bookings') listBookings(rows)
     if (tab === 'slots') listSlots(rows)
     if (tab === 'services') listServices(rows)
+    data.querySelectorAll('.row, .choices button').forEach((element, index) => {
+      element.classList.add('list-item')
+      element.style.setProperty('--stagger', Math.min(index, 6) * 35 + 'ms')
+    })
   } catch (e) {
     if (id !== version) return
     data.replaceChildren()
     throw e
   }
 }
-function openEditor(title, body, submit, save) {
+function openEditor(title, body, submit, save, destructive = false) {
   modalAlert.textContent = ''
   $('#title').textContent = title
   edit.innerHTML = body + `<button class="primary" type="submit">${submit}</button>`
   dialog.showModal()
+  edit.querySelector('[type=submit]').classList.toggle('danger', destructive)
+  edit.querySelector('[type=submit]').classList.toggle('primary', !destructive)
+  edit.querySelector('#keep')?.focus()
   edit.onsubmit = async event => {
     event.preventDefault()
     const button = edit.querySelector('[type=submit]')
+    if (button.disabled) return
     button.disabled = true
+    const cancel = event => event.preventDefault()
+    const close = dialog.querySelector('.close')
+    close.disabled = true
+    dialog.addEventListener('cancel', cancel)
     try {
       await save(Object.fromEntries(new FormData(edit)))
       dialog.close()
@@ -63,6 +76,9 @@ function openEditor(title, body, submit, save) {
     } catch (e) {
       modalAlert.textContent = e.message
       button.disabled = false
+    } finally {
+      close.disabled = false
+      dialog.removeEventListener('cancel', cancel)
     }
   }
 }
@@ -105,7 +121,9 @@ function listBookings(rows) {
     }
   })
 }
-edit.onclick = event => { if (event.target.id === 'keep') dialog.close() }
+edit.onclick = event => {
+  if (event.target.id === 'keep' && !edit.querySelector('[type=submit]').disabled) dialog.close()
+}
 function listSlots(rows) {
   data.innerHTML = calendar(date) + '<p>Нажмите на интервал, чтобы закрыть или открыть 30 минут для записи.</p><div class="choices"></div>'
   $('#data input').onchange = event => {
@@ -133,7 +151,7 @@ function listSlots(rows) {
 function listServices(rows) {
   data.innerHTML = '<button class="primary">Добавить услугу</button>' + rows.map(s => `<div class="row">
     <div>${escape(s.name)}<span>${money(s.price)} · ${s.duration} мин</span></div><button>Изменить</button></div>`).join('')
-  data.querySelectorAll('button').forEach((button, i) => {
+  data.querySelectorAll(':scope > button, .row > button').forEach((button, i) => {
     const item = rows[i - 1]
     button.onclick = () => {
       openEditor(item ? 'Изменить услугу' : 'Новая услуга', `
@@ -144,5 +162,18 @@ function listServices(rows) {
         'Сохранить', values => request(item ? 'services/' + item.id : 'services', item ? 'PATCH' : 'POST', values))
       if (item) for (const field of edit.elements) if (field.name) field.value = item[field.name]
     }
+  })
+  if (!rows.length) data.insertAdjacentHTML('beforeend', '<p>Услуг пока нет. Добавьте первую услугу.</p>')
+  data.querySelectorAll('.row').forEach((row, index) => {
+    const item = rows[index]
+    const button = document.createElement('button')
+    button.className = 'danger'
+    button.textContent = 'Удалить'
+    button.setAttribute('aria-label', 'Удалить услугу «' + item.name + '»')
+    button.onclick = () => openEditor('Удалить услугу?',
+      '<p>«' + escape(item.name) + '» исчезнет с сайта и из списка услуг для новых записей. Существующие записи клиентов сохранятся.</p>' +
+      '<button type="button" id="keep">Оставить услугу</button>',
+      'Удалить услугу', () => request('services/' + item.id, 'DELETE'), true)
+    row.append(button)
   })
 }
